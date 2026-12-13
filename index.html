@@ -144,7 +144,7 @@ function refreshAdmin(){if($('rewardList'))$('rewardList').innerHTML=rewardListH
  $('ranking').innerHTML=rankingHtml();$('branchRanking').innerHTML=branchesHtml();$('publicHistory').innerHTML=publicHistoryHtml();
  $('employeeList').innerHTML=emps().map(e=>`<div class="listitem"><div style="display:flex;align-items:center;gap:10px">${avatarHtml(e,52)}<div><strong>${esc(e.name)}</strong><div class="muted small">Username: ${esc(e.username)} · الفرع: ${esc(branchName(e.branch_id))}</div></div></div><div class="actions"><button class="secondary" onclick="pickPhoto('${e.id}')">📷 ${e.photo_path?'تغيير الصورة':'إضافة صورة'}</button><button class="secondary" onclick="editEmployee('${e.id}')">تعديل</button><button class="ghost" onclick="resetEmployeePass('${e.id}')">كلمة مرور جديدة</button><button class="danger" onclick="removeEmployee('${e.id}')">حذف</button></div></div>`).join('')||'<p class="muted">لا يوجد موظفون.</p>';
  $('newBranch').innerHTML='<option value="">بدون فرع</option>'+db.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
- $('branchList').innerHTML=db.branches.map(b=>`<div class="listitem"><div><strong>${esc(b.name)}</strong><div class="muted small">عدد الموظفين: ${emps().filter(e=>e.branch_id===b.id).length}</div></div><div class="actions"><button class="secondary" onclick="editBranch('${b.id}')">تعديل</button><button class="danger" onclick="removeBranch('${b.id}')">حذف</button></div></div>`).join('')||'<p class="muted">لا توجد فروع.</p>';
+ $('branchList').innerHTML=db.branches.map(b=>`<div class="listitem"><div><strong>${esc(b.name)}</strong><div class="muted small">عدد الموظفين: ${emps().filter(e=>e.branch_id===b.id).length} · رابط Google: ${b.google_review_url?'<span class="positive">✔ مضاف</span>':'<span class="negative">غير مضاف</span>'}</div></div><div class="actions"><button class="secondary" onclick="editGoogle('${b.id}')">🔗 رابط Google</button><button class="secondary" onclick="editBranch('${b.id}')">تعديل</button><button class="danger" onclick="removeBranch('${b.id}')">حذف</button></div></div>`).join('')||'<p class="muted">لا توجد فروع.</p>';
  updateEvalTarget();
  $('adminHistory').innerHTML=db.events.map(adminEventHtml).join('')||'<p class="muted">لا توجد تقييمات حتى الآن.</p>'}
 function updateEvalTarget(){let list=$('evalType').value==='branch'?db.branches:emps();$('evalTarget').innerHTML=list.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
@@ -357,5 +357,14 @@ async function deleteRating(id){
  const {error}=await sb.from('customer_ratings').delete().eq('id',id);
  if(error)return alert('تعذر الحذف: '+error.message);
  custRatings=custRatings.filter(r=>r.id!==id);renderCustomers();toast('تم الحذف')}
+
+async function editGoogle(id){
+ if(!isAdmin())return;const b=db.branches.find(x=>x.id===id);if(!b)return;
+ let u=prompt('الصق رابط تقييم Google الخاص بفرع "'+b.name+'" (يبدأ بـ https://). اتركه فارغًا لحذف الرابط.',b.google_review_url||'');
+ if(u===null)return;u=u.trim();
+ if(u&&!/^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl|g\.page)(\/|$)/i.test(u))return alert('الرابط لازم يكون رابط Google يبدأ بـ https://');
+ const {error}=await sb.from('branches').update({google_review_url:u||null}).eq('id',id);
+ if(error)return alert('تعذر الحفظ: '+error.message+'\nتأكد من تشغيل كود SQL الخاص بربط Google.');
+ await loadAll();refreshAdmin();toast('تم حفظ رابط Google')}
 </script>
 </body></html>
