@@ -21,7 +21,8 @@ input,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px so
 .stars button{width:auto;border:0;background:none;font-size:34px;line-height:1;padding:2px 4px;color:#cfd5df;cursor:pointer}.stars button.on{color:var(--star)}
 textarea{resize:vertical;min-height:70px;margin-top:4px}
 .send{background:var(--primary);color:#04302b;border:0;font-weight:800;margin-top:8px;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}
-.done{padding:26px 6px;color:#116b43;font-weight:800}.muted{color:var(--muted)}.hp{position:absolute;left:-9999px;opacity:0}
+.done{padding:26px 6px;color:#116b43;font-weight:800}.muted{color:var(--muted)}.gbox{margin-top:10px;text-align:right;border-top:1px dashed var(--border);padding-top:10px;font-size:13px;color:var(--muted)}.gbox textarea{font-size:14px;color:var(--ink)}.gbtn{background:#fff;color:#1a56db;border:1px solid #1a56db;font-weight:800;margin-top:8px;cursor:pointer}
+.hp{position:absolute;left:-9999px;opacity:0}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 18px;border-radius:999px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;font-size:14px}#toast.show{opacity:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -38,13 +39,18 @@ textarea{resize:vertical;min-height:70px;margin-top:4px}
 <script>
 const SB_URL='https://gyzlbhrmuhjlnkzulcjq.supabase.co',SB_KEY='sb_publishable_SKEbkR5RNZTB_Dxa2FDoZw_csWLR6yv';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-let staff=[],branch='',st={};
+let staff=[],branch='',st={},gt={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=()=>new Date().toLocaleDateString('en-CA');
 const key=id=>'rated:'+id+':'+day();
 const ratedToday=id=>{try{return localStorage.getItem(key(id))==='1'}catch(e){return false}};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800)}
+function gText(s,c){return 'خدمة الموظف '+s.name+(s.branch_name?' في '+s.branch_name:'')+(c?' — '+c:'')}
+function gBox(s){if(!s.google_url)return '';return `<div class="gbox">تحب تشاركنا رأيك على Google أيضًا؟ عدّل النص لو حبيت، وبعد الضغط سننسخه ونفتح لك صفحة التقييم، فقط الصقه هناك واضغط نشر.<textarea id="g${s.id}" maxlength="500">${esc(gt[s.id]||gText(s,''))}</textarea><button type="button" class="gbtn" onclick="goGoogle('${s.id}')">📋 انسخ النص وافتح Google</button></div>`}
+async function goGoogle(id){const s=staff.find(x=>x.id===id),t=$('g'+id);if(!s||!s.google_url)return;const txt=t?t.value:gText(s,'');
+ try{await navigator.clipboard.writeText(txt);toast('تم نسخ النص، الصقه في صفحة Google')}catch(e){try{t.select();document.execCommand('copy');toast('تم نسخ النص، الصقه في صفحة Google')}catch(_){toast('انسخ النص يدويًا ثم الصقه في Google')}}
+ window.open(s.google_url,'_blank','noopener')}
 function photo(s){return s.photo_path?`<img class="ph" src="${SB_URL}/storage/v1/object/public/avatars/${encodeURI(s.photo_path)}" alt="${esc(s.name)}" loading="lazy">`:`<div class="ph ini">${esc((s.name||'?').trim().charAt(0))}</div>`}
 async function load(){
  const {data,error}=await sb.from('public_staff').select('*').order('name');
@@ -59,7 +65,7 @@ function draw(){
  const L=staff.filter(s=>(!branch||s.branch_name===branch)&&(!q||s.name.toLowerCase().includes(q)));
  $('msg').textContent=L.length?'':(staff.length?'لا توجد نتائج':'لا يوجد موظفون حاليًا');
  $('list').innerHTML=L.map(s=>{
-  if(ratedToday(s.id))return `<div class="card">${photo(s)}<div class="nm">${esc(s.name)}</div><div class="done">✔ شكرًا لتقييمك</div></div>`;
+  if(ratedToday(s.id))return `<div class="card">${photo(s)}<div class="nm">${esc(s.name)}</div><div class="done">✔ شكرًا لتقييمك</div>${gBox(s)}</div>`;
   const v=(st[s.id]||{}).stars||0;
   return `<div class="card" id="c${s.id}">${photo(s)}<div class="nm">${esc(s.name)}</div><div class="br">${esc(s.branch_name||'')}</div>
   <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=v?'on':''}" aria-label="${n}" onclick="setStar('${s.id}',${n})">★</button>`).join('')}</div>
@@ -74,7 +80,7 @@ async function send(id){
  const {error}=await sb.rpc('submit_rating',{p_emp:id,p_stars:s.stars,p_comment:(t?t.value:'').trim()});
  if(error){b.disabled=false;b.textContent='إرسال التقييم';return toast(/too many/i.test(error.message)?'حاول بعد دقيقة من فضلك':'تعذر إرسال التقييم، حاول مرة أخرى')}
  try{localStorage.setItem(key(id),'1')}catch(e){}
- delete st[id];toast('تم إرسال تقييمك، شكرًا لك');draw()}
+ const sf=staff.find(x=>x.id===id);gt[id]=gText(sf,(t?t.value:'').trim());delete st[id];toast('تم إرسال تقييمك، شكرًا لك');draw()}
 load();
 </script>
 </body>
