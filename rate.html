@@ -21,7 +21,7 @@ input,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px so
 .stars button{width:auto;border:0;background:none;font-size:34px;line-height:1;padding:2px 4px;color:#cfd5df;cursor:pointer}.stars button.on{color:var(--star)}
 textarea{resize:vertical;min-height:70px;margin-top:4px}
 .send{background:var(--primary);color:#04302b;border:0;font-weight:800;margin-top:8px;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}
-.done{padding:26px 6px;color:#116b43;font-weight:800}.muted{color:var(--muted)}.gbox{margin-top:10px;text-align:right;border-top:1px dashed var(--border);padding-top:10px;font-size:13px;color:var(--muted)}.gbox textarea{font-size:14px;color:var(--ink)}.gbtn{background:#fff;color:#1a56db;border:1px solid #1a56db;font-weight:800;margin-top:8px;cursor:pointer}
+.done{padding:26px 6px;color:#116b43;font-weight:800}.muted{color:var(--muted)}.gbox{margin-top:10px;text-align:right;border-top:1px dashed var(--border);padding-top:10px;font-size:13px;color:var(--muted)}.gbox textarea{font-size:14px;color:var(--ink)}.glink{display:block;text-decoration:none;text-align:center;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #1a56db;color:#1a56db;font-weight:800;background:#fff}.gbtn:disabled{opacity:.45;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);margin-top:6px}.gbtn{background:#fff;color:#1a56db;border:1px solid #1a56db;font-weight:800;margin-top:8px;cursor:pointer}
 .hp{position:absolute;left:-9999px;opacity:0}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 18px;border-radius:999px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;font-size:14px}#toast.show{opacity:1}
 </style>
@@ -34,12 +34,14 @@ textarea{resize:vertical;min-height:70px;margin-top:4px}
 <div class="chips" id="chips"></div>
 <div id="list" class="grid"></div>
 <p id="msg" class="muted" style="text-align:center"></p>
+<p id="dbg" class="muted" style="text-align:center;font-size:12px"></p>
 </main>
 <div id="toast"></div>
 <script>
 const SB_URL='https://gyzlbhrmuhjlnkzulcjq.supabase.co',SB_KEY='sb_publishable_SKEbkR5RNZTB_Dxa2FDoZw_csWLR6yv';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-let staff=[],branch='',st={},gt={};
+const locked=!!new URLSearchParams(location.search).get('branch');
+let staff=[],branch=new URLSearchParams(location.search).get('branch')||'',st={},gt={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=()=>new Date().toLocaleDateString('en-CA');
@@ -48,6 +50,7 @@ const ratedToday=id=>{try{return localStorage.getItem(key(id))==='1'}catch(e){re
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800)}
 function gText(s,c){return 'خدمة الموظف '+s.name+(s.branch_name?' في '+s.branch_name:'')+(c?' — '+c:'')}
 function gBox(s){if(!s.google_url)return '';return `<div class="gbox">تحب تشاركنا رأيك على Google أيضًا؟ عدّل النص لو حبيت، وبعد الضغط سننسخه ونفتح لك صفحة التقييم، فقط الصقه هناك واضغط نشر.<textarea id="g${s.id}" maxlength="500">${esc(gt[s.id]||gText(s,''))}</textarea><button type="button" class="gbtn" onclick="goGoogle('${s.id}')">📋 انسخ النص وافتح Google</button></div>`}
+function copyG(id){const s=staff.find(x=>x.id===id),t=$('t'+id);if(!s)return;const txt=gText(s,(t?t.value:'').trim());try{navigator.clipboard.writeText(txt);toast('تم نسخ نص التقييم، الصقه في Google')}catch(e){}}
 async function goGoogle(id){const s=staff.find(x=>x.id===id),t=$('g'+id);if(!s||!s.google_url)return;const txt=t?t.value:gText(s,'');
  try{await navigator.clipboard.writeText(txt);toast('تم نسخ النص، الصقه في صفحة Google')}catch(e){try{t.select();document.execCommand('copy');toast('تم نسخ النص، الصقه في صفحة Google')}catch(_){toast('انسخ النص يدويًا ثم الصقه في Google')}}
  window.open(s.google_url,'_blank','noopener')}
@@ -56,8 +59,10 @@ async function load(){
  const {data,error}=await sb.from('public_staff').select('*').order('name');
  if(error){$('msg').textContent='تعذر تحميل قائمة الموظفين، حاول لاحقًا.';return}
  staff=data;
+ if(locked){document.querySelector('h1').textContent='قيّم موظفي '+branch}
+ if(/[?&]debug/.test(location.search)){$('dbg').textContent='[debug] employees: '+staff.length+' | with Google link: '+staff.filter(s=>s.google_url).length+' | google_url column: '+(staff.length&&('google_url' in staff[0])?'yes':'NO (run the SQL)')}
  const bs=[...new Set(staff.map(s=>s.branch_name).filter(Boolean))];
- $('chips').innerHTML=bs.length>1?['',...bs].map(b=>`<button class="chip ${b===branch?'on':''}" onclick="branch=${JSON.stringify(b).replace(/"/g,'&quot;')};load2()">${b?esc(b):'الكل'}</button>`).join(''):'';
+ $('chips').innerHTML=bs.length>1&&!locked?['',...bs].map(b=>`<button class="chip ${b===branch?'on':''}" onclick="branch=${JSON.stringify(b).replace(/"/g,'&quot;')};load2()">${b?esc(b):'الكل'}</button>`).join(''):'';
  draw()}
 function load2(){const bs=[...new Set(staff.map(s=>s.branch_name).filter(Boolean))];$('chips').innerHTML=['',...bs].map(b=>`<button class="chip ${b===branch?'on':''}" onclick="branch=${JSON.stringify(b).replace(/"/g,'&quot;')};load2()">${b?esc(b):'الكل'}</button>`).join('');draw()}
 function draw(){
@@ -71,16 +76,29 @@ function draw(){
   <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=v?'on':''}" aria-label="${n}" onclick="setStar('${s.id}',${n})">★</button>`).join('')}</div>
   <textarea id="t${s.id}" maxlength="500" placeholder="اكتب تعليقك هنا (اختياري)" oninput="(st['${s.id}']=st['${s.id}']||{}).text=this.value">${esc((st[s.id]||{}).text||'')}</textarea>
   <input class="hp" id="h${s.id}" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <button class="send" id="b${s.id}" ${v?'':'disabled'} onclick="send('${s.id}')">إرسال التقييم</button></div>`}).join('')}
+  <button class="send" id="b${s.id}" ${v?'':'disabled'} onclick="send('${s.id}')">إرسال التقييم</button>${s.google_url?`<a class="glink" href="${esc(s.google_url)}" target="_blank" rel="noopener" onclick="copyG('${s.id}')">⭐ قيّمنا أيضًا على Google</a><div class="hint">سننسخ لك نصًا فيه اسم الموظف لتلصقه في تقييم Google.</div>`:''}</div>`}).join('')}
 function setStar(id,n){const t=$('t'+id);st[id]=st[id]||{};if(t)st[id].text=t.value;st[id].stars=n;draw()}
-async function send(id){
- const s=st[id]||{},t=$('t'+id),b=$('b'+id);if(!s.stars)return;
- if($('h'+id)&&$('h'+id).value)return;
- b.disabled=true;b.textContent='جاري الإرسال...';
- const {error}=await sb.rpc('submit_rating',{p_emp:id,p_stars:s.stars,p_comment:(t?t.value:'').trim()});
- if(error){b.disabled=false;b.textContent='إرسال التقييم';return toast(/too many/i.test(error.message)?'حاول بعد دقيقة من فضلك':'تعذر إرسال التقييم، حاول مرة أخرى')}
+async function submit(id,stars,c){
+ const {error}=await sb.rpc('submit_rating',{p_emp:id,p_stars:stars,p_comment:c});
+ if(error){toast(/too many/i.test(error.message)?'حاول بعد دقيقة من فضلك':'تعذر إرسال التقييم، حاول مرة أخرى');return false}
  try{localStorage.setItem(key(id),'1')}catch(e){}
- const sf=staff.find(x=>x.id===id);gt[id]=gText(sf,(t?t.value:'').trim());delete st[id];toast('تم إرسال تقييمك، شكرًا لك');draw()}
+ return true}
+function busy(id,on){['b','n'].forEach(p=>{const x=$(p+id);if(x){x.disabled=on}});const b=$('b'+id);if(b&&on)b.textContent='جاري الإرسال...'}
+async function send(id){
+ const s=st[id]||{},t=$('t'+id);if(!s.stars)return;if($('h'+id)&&$('h'+id).value)return;
+ const c=(t?t.value:'').trim(),sf=staff.find(x=>x.id===id);busy(id,true);
+ if(!await submit(id,s.stars,c)){draw();return}
+ gt[id]=gText(sf,c);delete st[id];toast('تم إرسال تقييمك، شكرًا لك');draw()}
+async function sendG(id){
+ const s=st[id]||{},t=$('t'+id),sf=staff.find(x=>x.id===id);if(!s.stars||!sf)return;if($('h'+id)&&$('h'+id).value)return;
+ const c=(t?t.value:'').trim(),txt=gText(sf,c);
+ let win=null;try{win=window.open('about:blank','_blank')}catch(e){}
+ try{navigator.clipboard.writeText(txt)}catch(e){}
+ busy(id,true);
+ if(!await submit(id,s.stars,c)){if(win)win.close();draw();return}
+ gt[id]=txt;delete st[id];
+ if(win){try{win.opener=null}catch(e){}win.location.href=sf.google_url}else window.open(sf.google_url,'_blank');
+ toast('تم إرسال تقييمك ونسخ النص، الصقه في Google ثم اضغط نشر');draw()}
 load();
 </script>
 </body>
