@@ -44,6 +44,26 @@ input:focus,textarea:focus{outline:0;border-color:var(--primary);background:#fff
 .send:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04)}.send:active:not(:disabled){transform:scale(.98)}
 .glink{border-radius:14px;transition:background .2s}.glink:hover{background:#f0f5ff}
 #toast{border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+
+/* ===== screenshot theme (الشكل المطابق للصورة) ===== */
+:root{--bg:#f2f2f2;--border:#e6e6e6;--ink:#1a1a1a;--muted:#6e6e6e;--primary:#1fb8a8;--star:#a86a00}
+header{background:#fff;color:var(--ink);width:min(1000px,calc(100% - 28px));margin:16px auto 0;padding:14px 18px;border:1px solid var(--border);border-radius:22px}
+header .w{max-width:none}
+h1{color:var(--ink);font-size:20px;font-weight:700;letter-spacing:0}header p{opacity:1;color:var(--muted);font-size:13px}
+.logo{height:48px;border-radius:12px;padding:4px 8px;box-shadow:none;border:1px solid var(--border)}
+main{margin:14px auto 24px}
+.card{border-radius:22px;box-shadow:none;animation:none;padding:20px 16px}.card:hover{transform:none;box-shadow:none}
+.ph{width:96px;height:96px;border-radius:50%;box-shadow:none}
+.chips{background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px;gap:2px;display:flex}.chips:empty{display:none}
+.chip{border:0;background:transparent;color:var(--muted);border-radius:14px;padding:9px 18px;font-weight:600}.chip:hover{transform:none;background:#f5f5f5}
+.chip.on{background:var(--primary);color:#04302b}
+input,textarea{background:#fafafa;border:1px solid #e0e0e0;border-radius:12px}
+input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(31,184,168,.15)}
+.bar input{background:#fff;box-shadow:none;border:1px solid var(--border);border-radius:16px}
+.stars button{color:#d9d9d9}.stars button.on{color:var(--star)}
+.send{background:var(--primary);color:#04302b;box-shadow:none;border-radius:12px}
+.glink{border-radius:12px}
+#toast{background:#1a1a1a}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">

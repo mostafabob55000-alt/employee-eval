@@ -80,6 +80,69 @@ th{font-weight:700;background:#f8fafc}tbody tr{transition:background .15s}tbody 
 #toast{background:#10243f;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
 #alertBox{border-radius:18px;background:rgba(16,36,63,.93);backdrop-filter:blur(8px)}
 #notifPanel{background:rgba(10,25,45,.45);backdrop-filter:blur(5px)}
+
+/* ===== screenshot theme (الشكل المطابق للصورة) ===== */
+:root{--bg:#f2f2f2;--border:#e6e6e6;--ink:#1a1a1a;--muted:#6e6e6e;--teal:#1fb8a8;--teal-d:#0b6b62;--primary:#1fb8a8;--pos:#0a6e0a;--neg:#b3261e;--gold:#8a5a00;--r:22px}
+body{background:var(--bg);color:var(--ink)}
+header{background:#fff!important;color:var(--ink)!important;width:min(1100px,calc(100% - 28px));margin:16px auto 0;padding:14px 18px!important;border:1px solid var(--border);border-radius:var(--r)!important}
+header .wrap{max-width:none}
+header h1{color:var(--ink)!important;font-size:21px;font-weight:700;letter-spacing:0;margin:0 0 2px}
+header p{color:var(--muted);opacity:1;font-size:13px}
+.logo{height:52px!important;border-radius:14px!important;padding:4px 8px!important;box-shadow:none!important;border:1px solid var(--border)}
+main{margin:14px auto 28px!important}
+.card{border-radius:var(--r);border:1px solid var(--border);box-shadow:none;animation:none;padding:20px}
+.card .card{border-radius:18px;padding:16px;margin-bottom:0}
+.card h2{font-size:19px;font-weight:700;margin:0 0 14px}
+h3{font-size:16px;font-weight:700;margin:18px 0 8px}
+.muted{color:var(--muted)}
+.positive{color:var(--pos)}.negative{color:var(--neg)}
+.stat{font-size:34px;font-weight:700;letter-spacing:0;line-height:1.25}
+#overview>.row{gap:12px;margin-bottom:16px}
+#overview>.row>.card{min-width:140px}
+#netToday.positive{color:var(--pos)}#netToday.negative{color:var(--neg)}#reviewCount{color:var(--gold)}
+
+.tabs{background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px;gap:2px;box-shadow:none}
+.tabs button{background:transparent;color:var(--muted);border-radius:14px;padding:10px 18px;font-weight:600;box-shadow:none}
+.tabs button:hover{background:#f5f5f5;color:var(--ink);transform:none;filter:none}
+.tabs button.on,.tabs button.on:hover{background:var(--teal);color:#04302b;box-shadow:none}
+
+button{box-shadow:none!important;border-radius:12px;color:#04302b}
+button:hover:not(:disabled){transform:none;filter:brightness(.97)}
+button.secondary,button.ghost{background:#f2f2f2;color:var(--ink)}
+button.danger{background:#fbe9e9;color:var(--neg)}
+.actions button,.hist .act button{padding:6px 14px;border-radius:10px;font-size:13px;font-weight:600;width:auto}
+.bar button{padding:7px 14px;font-size:13px}
+input,select,textarea{background:#fafafa;border:1px solid #e0e0e0;border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(31,184,168,.15)}
+
+.histwrap{max-height:380px;overflow:auto;border-radius:12px;margin-top:8px}
+.hist{width:100%;border-collapse:collapse;min-width:560px}
+.hist th{position:sticky;top:0;z-index:1;background:#fff;color:var(--muted);font-weight:500;font-size:13px;text-align:right;padding:10px 12px;border-bottom:1px solid var(--border)}
+.hist td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:14px;text-align:right}
+.hist tbody tr:hover{background:transparent}
+.hist tr.t-neg td{background:#fbe9e9}
+.hist tr.t-warn td{background:#fff5df}
+.hist .pn{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist .act{white-space:nowrap}
+.hist .kind{font-size:12px;color:var(--teal-d);background:#e8f7f5;border-radius:999px;padding:1px 8px;margin-inline-end:4px;font-weight:600}
+.pill{display:inline-block;background:#fff;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:600;margin-inline-start:6px}
+.pill.neg{color:var(--neg)}.pill.warn{color:var(--gold)}
+
+.listitem{border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 2px;margin:0;background:transparent}
+.listitem:last-child{border-bottom:0}
+.listitem:hover{box-shadow:none;border-color:var(--border)}
+.listitem.new{background:#e8f7f5;border-radius:12px;padding:12px;border-color:transparent}
+.rk{border-radius:16px;box-shadow:none;border:1px solid var(--border)}
+.rk:hover{transform:none;box-shadow:none}
+.rk1{background:#fff6e0;border-color:#f0dca8;border-inline-start:1px solid #f0dca8}
+.rk2{background:#f5f5f5;border-color:#e0e0e0;border-inline-start:1px solid #e0e0e0}
+.rk3{background:#fbece0;border-color:#f0d3bb;border-inline-start:1px solid #f0d3bb}
+.rkn{background:#fff}.rks{background:#f2f2f2;font-size:18px}
+.reward,.badge{background:#e8f7f5;color:var(--teal-d)}
+.notice{background:#fff6e0;border:1px solid #f0dca8;color:var(--gold);border-radius:14px}
+.tbl th{background:transparent;font-weight:500}.tbl tr.me{background:#e8f7f5}
+#custBody [style*="f5b301"]{color:var(--gold)!important}
+#toast{background:#1a1a1a}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -97,7 +160,7 @@ th{font-weight:700;background:#f8fafc}tbody tr{transition:background .15s}tbody 
 <div class="card row" style="align-items:center"><div><strong id="welcome"></strong><div class="muted small" id="role"></div></div><button id="bellBtn" class="ghost hidden" style="max-width:150px" onclick="openNotifs()">🔔 إشعاراتي<span id="bellCount"></span></button><button class="ghost" style="max-width:130px" onclick="logout()">تسجيل خروج</button></div>
 <div id="adminPanel" class="hidden">
 <div class="tabs"><button onclick="showAdmin('overview')">الرئيسية</button><button onclick="showAdmin('employees')">الموظفون</button><button onclick="showAdmin('branches')">الفروع</button><button onclick="showAdmin('evaluate')">إضافة تقييم</button><button onclick="showAdmin('history')">سجل تقييماتي</button><button onclick="showAdmin('rewards')">🎁 المكافآت</button><button onclick="showAdmin('customers')">⭐ تقييم العملاء</button><button onclick="showAdmin('settings')">الإعدادات</button></div>
-<div id="overview" class="card"><h2>لوحة الترتيب العامة</h2><div class="row"><div class="card"><div class="muted">عدد الموظفين</div><div class="stat" id="employeeCount">0</div></div><div class="card"><div class="muted">عدد الفروع</div><div class="stat" id="branchCount">0</div></div><div class="card"><div class="muted">تقييمات اليوم</div><div class="stat" id="eventCount">0</div></div></div><div id="boardAdmin"></div><div class="cols"><div><h3>🏅 ترتيب الموظفين</h3><div id="ranking"></div></div><div><h3>🏢 ترتيب الفروع</h3><div id="branchRanking"></div></div></div><h3>سجل تقييمات الموظفين والفروع — كل الأيام</h3><div id="publicHistory"></div></div>
+<div id="overview" class="card"><h2>لوحة الترتيب العامة</h2><div class="row"><div class="card"><div class="muted">تقييمات اليوم</div><div class="stat" id="eventCount">0</div></div><div class="card"><div class="muted">صافي النقاط</div><div class="stat positive" id="netToday">0</div></div><div class="card"><div class="muted">تحتاج مراجعة</div><div class="stat" id="reviewCount">0</div></div><div class="card"><div class="muted">عدد الموظفين</div><div class="stat" id="employeeCount">0</div></div><div class="card"><div class="muted">عدد الفروع</div><div class="stat" id="branchCount">0</div></div></div><div id="boardAdmin"></div><div class="cols"><div><h3>🏅 ترتيب الموظفين</h3><div id="ranking"></div></div><div><h3>🏢 ترتيب الفروع</h3><div id="branchRanking"></div></div></div><h3>سجل تقييمات الموظفين والفروع — كل الأيام</h3><div id="publicHistory"></div></div>
 <div id="employees" class="card hidden"><h2>إدارة الموظفين</h2><div class="row"><div><label>اسم الموظف</label><input id="newName" placeholder="الاسم"></div><div><label>Username</label><input id="newUser" placeholder="اسم الدخول"></div><div><label>Password (6 أحرف على الأقل)</label><input id="newPass" placeholder="كلمة المرور"></div><div><label>الفرع</label><select id="newBranch"></select></div></div><button style="margin-top:10px" onclick="addEmployee()">إضافة موظف</button><div id="employeeList"></div></div>
 <div id="branches" class="card hidden"><h2>إدارة الفروع</h2><div class="row"><div><label>اسم الفرع الجديد</label><input id="newBranchName" placeholder="اسم الفرع"></div><div style="align-self:end"><button onclick="addBranch()">إضافة فرع</button></div></div><div id="branchList"></div><h3 style="margin-top:18px">🔗 روابط Google لكل فرع</h3><p class="muted small">الصق رابط تقييم Google الخاص بكل فرع، وسيظهر للعملاء تحت زر إرسال التقييم لموظفي هذا الفرع.</p><div id="googleList"></div></div>
 <div id="evaluate" class="card hidden"><h2>إضافة تقييم</h2><div class="row"><div><label>نوع التقييم</label><select id="evalType" onchange="updateEvalTarget()"><option value="employee">موظف</option><option value="branch">فرع</option></select></div><div><label>الموظف / الفرع</label><select id="evalTarget"></select></div><div><label>النقاط (+ أو -)</label><input id="points" type="number" value="5"></div></div><label>سبب التقييم</label><input id="reason" placeholder="مثلاً: الالتزام / خطأ / إنجاز"><label>صورة مرفقة (اختياري)</label><input type="file" id="evalImage" accept="image/*"><button id="saveEvalBtn" style="margin-top:10px" onclick="addEvaluation()">حفظ التقييم</button></div>
@@ -177,19 +240,29 @@ function branchesHtml(){return prizeStrip('branch')+[...db.branches].sort((a,b)=
 function targetName(e){if(e.type==='branch')return db.branches.find(b=>b.id===e.branch_id)?.name||e.target_name||'فرع محذوف';return db.profiles.find(x=>x.id===e.emp_id)?.name||e.target_name||'موظف محذوف'}
 function evBranch(e){if(e.type!=='employee')return '—';let p=db.profiles.find(x=>x.id===e.emp_id);return p?branchName(p.branch_id):'—'}
 function pts(e){let n=Number(e.points);return `<strong class="${n>=0?'positive':'negative'}">${n>0?'+':''}${n} نقطة</strong>`}
-function publicHistoryHtml(){return db.events.map(e=>`<div class="listitem"><div><strong>${e.type==='branch'?'تقييم فرع':'تقييم موظف'}: ${esc(targetName(e))}</strong><div class="muted small">${esc(evBranch(e))} · ${esc(e.day)} ${esc(fmtTime(e.created_at))}</div><div>${esc(e.reason)}</div>${imgHtml(e)}</div>${pts(e)}</div>`).join('')||'<p class="muted">لا توجد تقييمات حتى الآن.</p>'}
+function histTable(list,admin){
+ if(!list.length)return '<p class="muted">لا توجد تقييمات حتى الآن.</p>';
+ const rows=list.map(e=>{
+  const n=Number(e.points),neg=n<0,big=n<=-5;
+  const cls=big?'t-warn':neg?'t-neg':'';
+  const pill=big?'<span class="pill warn">خصم كبير</span>':(neg&&!e.image_path?'<span class="pill neg">بدون صورة</span>':'');
+  const kind=e.type==='branch'?'<span class="kind">فرع</span>':'';
+  return `<tr class="${cls}"><td><strong>${kind}${esc(targetName(e))}</strong></td><td>${esc(evBranch(e))}</td><td class="pn ${n>=0?'positive':'negative'}">${n>0?'+':''}${n}</td><td>${esc(e.reason)}${pill}${imgHtml(e)}<div class="muted small">${esc(fmtTime(e.created_at))}</div></td>${admin?`<td class="act"><button class="ghost" onclick="editEvaluation('${e.id}')">تعديل</button> <button class="danger" onclick="deleteEvaluation('${e.id}')">حذف</button></td>`:''}</tr>`}).join('');
+ return `<div class="histwrap"><table class="hist"><thead><tr><th>الموظف / الفرع</th><th>الفرع</th><th>النقاط</th><th>السبب</th>${admin?'<th></th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`}
+function publicHistoryHtml(){return histTable(db.events,false)}
 function adminEventHtml(e){return `<div class="listitem"><div><strong>${e.type==='branch'?'تقييم فرع':'تقييم موظف'}: ${esc(targetName(e))}</strong><div class="muted small">${esc(evBranch(e))} · ${esc(e.day)} ${esc(fmtTime(e.created_at))}</div><div>${esc(e.reason)}</div>${imgHtml(e)}</div><div>${pts(e)}<div class="actions"><button class="secondary" onclick="editEvaluation('${e.id}')">تعديل</button><button class="danger" onclick="deleteEvaluation('${e.id}')">حذف</button></div></div></div>`}
 function refreshAdmin(){if($('rewardList'))$('rewardList').innerHTML=rewardListHtml();renderBoard('boardAdmin');
  if(!current||current.role!=='admin')return;
  $('employeeCount').textContent=emps().length;$('branchCount').textContent=db.branches.length;
  $('eventCount').textContent=db.events.filter(e=>e.day===today()).length;
+ {const td=db.events.filter(e=>e.day===today()),net=td.reduce((t,e)=>t+Number(e.points||0),0),rv=td.filter(e=>Number(e.points)<0&&!e.image_path).length,nt=$('netToday');nt.textContent=(net>0?'+':'')+net;nt.className='stat '+(net>=0?'positive':'negative');$('reviewCount').textContent=rv}
  $('ranking').innerHTML=rankingHtml();$('branchRanking').innerHTML=branchesHtml();$('publicHistory').innerHTML=publicHistoryHtml();
  $('employeeList').innerHTML=emps().map(e=>`<div class="listitem"><div style="display:flex;align-items:center;gap:10px">${avatarHtml(e,52)}<div><strong>${esc(e.name)}</strong><div class="muted small">Username: ${esc(e.username)} · الفرع: ${esc(branchName(e.branch_id))}</div></div></div><div class="actions"><button class="secondary" onclick="pickPhoto('${e.id}')">📷 ${e.photo_path?'تغيير الصورة':'إضافة صورة'}</button><button class="secondary" onclick="editEmployee('${e.id}')">تعديل</button><button class="ghost" onclick="resetEmployeePass('${e.id}')">كلمة مرور جديدة</button><button class="danger" onclick="removeEmployee('${e.id}')">حذف</button></div></div>`).join('')||'<p class="muted">لا يوجد موظفون.</p>';
  $('newBranch').innerHTML='<option value="">بدون فرع</option>'+db.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
  $('branchList').innerHTML=db.branches.map(b=>`<div class="listitem"><div><strong>${esc(b.name)}</strong><div class="muted small">عدد الموظفين: ${emps().filter(e=>e.branch_id===b.id).length} · رابط Google: ${b.google_review_url?'<span class="positive">✔ مضاف</span>':'<span class="negative">غير مضاف</span>'}</div></div><div class="actions"><button class="secondary" onclick="copyBranchLink('${b.id}')">📋 رابط العملاء</button><button class="secondary" onclick="editGoogle('${b.id}')">🔗 رابط Google</button><button class="secondary" onclick="editBranch('${b.id}')">تعديل</button><button class="danger" onclick="removeBranch('${b.id}')">حذف</button></div></div>`).join('')||'<p class="muted">لا توجد فروع.</p>';
  $('googleList').innerHTML=db.branches.map(b=>`<div class="listitem" style="flex-wrap:wrap"><div style="flex:1;min-width:160px"><strong>${esc(b.name)}</strong><div class="small ${b.google_review_url?'positive':'negative'}">${b.google_review_url?'✔ مضاف':'غير مضاف'}</div></div><div style="flex:3;min-width:240px;display:flex;gap:6px"><input id="gl${b.id}" dir="ltr" value="${esc(b.google_review_url||'')}" placeholder="https://g.page/r/.../review"><button style="width:auto" onclick="saveGoogle('${b.id}')">حفظ</button></div></div>`).join('')||'<p class="muted">أضف فرعًا أولًا.</p>';
  updateEvalTarget();
- $('adminHistory').innerHTML=db.events.map(adminEventHtml).join('')||'<p class="muted">لا توجد تقييمات حتى الآن.</p>'}
+ $('adminHistory').innerHTML=histTable(db.events,true)}
 function updateEvalTarget(){let list=$('evalType').value==='branch'?db.branches:emps();$('evalTarget').innerHTML=list.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
 async function addEmployee(){
  if(!isAdmin())return;
