@@ -256,14 +256,15 @@ const PG=['gG','gS','gB'],PCL=['#d49a00','#8a95a5','#a85d1f'],PDK=['#b07f00','#6
 const CROWN='<svg class="crown" viewBox="0 0 34 26"><path d="M2 8l8 7 7-12 7 12 8-7-3 16H5z" fill="url(#gG)" stroke="#b07f00" stroke-width="1.5" stroke-linejoin="round"/><circle cx="2" cy="8" r="2" fill="#d49a00"/><circle cx="17" cy="3" r="2" fill="#d49a00"/><circle cx="32" cy="8" r="2" fill="#d49a00"/></svg>';
 const TROPHY='<svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0Z"/></svg>';
 function rkAv(x,s){return x.ref?avatarHtml(x.ref,s):`<div class="rkav" style="width:${s}px;height:${s}px">🏢</div>`}
-function rankCards(items,scope){
- let r=0;items.forEach((x,i)=>{if(i===0||x.score!==items[i-1].score)r=i+1;x.rank=r;x.active=x.score>100});
- const max=Math.max(100,...items.map(x=>x.score));
+function rankCards(items,scope,base=100){
+ let r=0;items.forEach((x,i)=>{if(i===0||x.score!==items[i-1].score)r=i+1;x.rank=r;x.active=x.score>base});
+ const max=Math.max(base===0?1:100,...items.map(x=>x.score)),sc=x=>base===0&&x.score>0?'+'+x.score:x.score;
  const pod=items.filter(x=>x.active&&x.rank<=3).slice(0,3),rest=items.filter(x=>!pod.includes(x));
  const order=pod.length===3?[pod[1],pod[0],pod[2]]:pod.length===2?[pod[1],pod[0]]:pod;
- const podHtml=pod.length?'<div class="pdm">'+order.map(x=>{const k=x.rank-1;return `<div class="pcl${x.rank===1?' f':''}" style="--c:${PCL[k]};--d:${PDK[k]}">${x.rank===1?CROWN:'<div style="height:25px"></div>'}<div class="wrapav"><div class="ring">${rkAv(x,x.rank===1?68:54)}</div><div class="sh">${SHD('url(#'+PG[k]+')')}<span>${x.rank}</span></div></div><b>${esc(x.name)}</b><small class="muted">${esc(x.sub)}</small><div class="pt">${x.score} نقطة</div>${rewardHtml(scope,x.rank)}<div class="ped" style="height:${PH[x.rank]}px">${x.rank===1?TROPHY:''}</div></div>`}).join('')+'</div>':'';
- return podHtml+rest.map(x=>`<div class="rkrow"><div class="bdg">${SHD(x.active?'url(#gT)':'#c9ced3')}<span>${x.rank}</span></div>${rkAv(x,44)}<div class="rki"><strong>${esc(x.name)}</strong><div class="muted small">${esc(x.sub)}</div><div class="rbar"><i style="width:${Math.max(4,Math.min(100,Math.round(x.score/max*100)))}%"></i></div>${x.active?rewardHtml(scope,x.rank):''}</div><div class="rks">${x.score} <small>نقطة</small></div></div>`).join('')}
-function rankingHtml(){return prizeStrip('employee')+rankCards(emps().map(e=>({name:e.name,sub:branchName(e.branch_id)+' · '+e.username,score:employeeScore(e.id),ref:e})).sort((a,b)=>b.score-a.score),'employee')||'<p class="muted">لم تتم إضافة موظفين بعد.</p>'}
+ const podHtml=pod.length?'<div class="pdm">'+order.map(x=>{const k=x.rank-1;return `<div class="pcl${x.rank===1?' f':''}" style="--c:${PCL[k]};--d:${PDK[k]}">${x.rank===1?CROWN:'<div style="height:25px"></div>'}<div class="wrapav"><div class="ring">${rkAv(x,x.rank===1?68:54)}</div><div class="sh">${SHD('url(#'+PG[k]+')')}<span>${x.rank}</span></div></div><b>${esc(x.name)}</b><small class="muted">${esc(x.sub)}</small><div class="pt">${sc(x)} نقطة</div>${rewardHtml(scope,x.rank)}<div class="ped" style="height:${PH[x.rank]}px">${x.rank===1?TROPHY:''}</div></div>`}).join('')+'</div>':'';
+ return podHtml+rest.map(x=>`<div class="rkrow"><div class="bdg">${SHD(x.active?'url(#gT)':'#c9ced3')}<span>${x.rank}</span></div>${rkAv(x,44)}<div class="rki"><strong>${esc(x.name)}</strong><div class="muted small">${esc(x.sub)}</div><div class="rbar"><i style="width:${Math.max(4,Math.min(100,Math.round(Math.max(x.score,0)/max*100)))}%"></i></div>${x.active?rewardHtml(scope,x.rank):''}</div><div class="rks">${sc(x)} <small>نقطة</small></div></div>`).join('')}
+function periodNote(){const [a,b]=range(board.period,board.date);return `<div class="muted small" style="margin-bottom:8px">${periodNames[board.period]} — ${a===b?a:'من '+a+' إلى '+b}</div>`}
+function rankingHtml(){const st=standings(board.period,board.date);return periodNote()+prizeStrip('employee')+(rankCards(st.rows.map(r=>({name:r.e.name,sub:branchName(r.e.branch_id)+' · '+r.e.username,score:r.p,ref:r.e})),'employee',0)||'<p class="muted">لم تتم إضافة موظفين بعد.</p>')}
 function rewardListHtml(){return [...db.rewards].sort((a,b)=>a.scope.localeCompare(b.scope)||a.rank-b.rank).map(r=>`<div class="listitem"><div><strong>${r.scope==='branch'?'الفروع':'الموظفين'} — المركز ${r.rank}</strong><div>${r.kind==='money'?'💰':'🎁'} ${esc(r.value)}</div></div><button class="danger" style="width:auto" onclick="deleteReward('${r.id}')">حذف</button></div>`).join('')||'<p class="muted">لم تُضف مكافآت بعد.</p>'}
 async function saveReward(){
  if(!isAdmin())return;const scope=$('rwScope').value,rank=Number($('rwRank').value),kind=$('rwKind').value,value=$('rwValue').value.trim();
@@ -275,7 +276,8 @@ async function deleteReward(id){
  if(!isAdmin()||!confirm('حذف المكافأة؟'))return;
  const {error}=await sb.from('rewards').delete().eq('id',id);
  if(error)return alert('تعذر الحذف');await loadAll();refreshAdmin()}
-function branchesHtml(){return prizeStrip('branch')+rankCards([...db.branches].map(b=>({name:b.name,sub:emps().filter(e=>e.branch_id===b.id).length+' موظف · '+db.events.filter(e=>e.type==='branch'&&e.branch_id===b.id).length+' تقييم',score:branchScore(b.id)})).sort((x,y)=>y.score-x.score),'branch')||'<p class="muted">لم تتم إضافة فروع بعد.</p>'}
+function branchStandings(period,ds){const [a,b]=range(period,ds);return db.branches.map(br=>({br,p:db.events.filter(x=>x.type==='branch'&&x.branch_id===br.id&&x.day>=a&&x.day<=b).reduce((t,x)=>t+Number(x.points||0),0),n:db.events.filter(x=>x.type==='branch'&&x.branch_id===br.id&&x.day>=a&&x.day<=b).length})).sort((x,y)=>y.p-x.p||x.br.name.localeCompare(y.br.name,'ar'))}
+function branchesHtml(){return periodNote()+prizeStrip('branch')+(rankCards(branchStandings(board.period,board.date).map(r=>({name:r.br.name,sub:emps().filter(e=>e.branch_id===r.br.id).length+' موظف · '+r.n+' تقييم',score:r.p})),'branch',0)||'<p class="muted">لم تتم إضافة فروع بعد.</p>')}
 function targetName(e){if(e.type==='branch')return db.branches.find(b=>b.id===e.branch_id)?.name||e.target_name||'فرع محذوف';return db.profiles.find(x=>x.id===e.emp_id)?.name||e.target_name||'موظف محذوف'}
 function evBranch(e){if(e.type!=='employee')return '—';let p=db.profiles.find(x=>x.id===e.emp_id);return p?branchName(p.branch_id):'—'}
 function pts(e){let n=Number(e.points);return `<strong class="${n>=0?'positive':'negative'}">${n>0?'+':''}${n} نقطة</strong>`}
@@ -428,8 +430,9 @@ function shiftBoard(dir){
  else if(board.period==='month')d.setUTCMonth(d.getUTCMonth()+dir);
  else d.setUTCFullYear(d.getUTCFullYear()+dir);
  setBoardDate(fmtD(d))}
+function renderRanks(){[['ranking','branchRanking'],['employeeRankingPublic','branchRankingPublic']].forEach(([a,b])=>{if($(a))$(a).innerHTML=rankingHtml();if($(b))$(b).innerHTML=branchesHtml()})}
 function renderBoard(id){
- const box=$(id);if(!box||!current)return;
+ const box=$(id);if(!box||!current)return;renderRanks();
  const {rows,a,b}=standings(board.period,board.date);
  const medal=r=>r.p>0&&r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:'';
  const tabs=Object.entries(periodNames).map(([k,v])=>`<button class="${board.period===k?'':'secondary'}" onclick="setBoard('${k}')">${v}</button>`).join('');
