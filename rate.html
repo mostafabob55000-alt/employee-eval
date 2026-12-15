@@ -162,7 +162,7 @@ load();
  var M={'🔔':['bell'],'🎁':['gift'],'⭐':['star'],'🏅':['award'],'🏢':['building'],'🔗':['link'],'💰':['banknote'],'📷':['camera'],'✔':['check'],'📋':['clipboard'],'🏆':['trophy'],'🔍':['search'],
   '🥇':['medal','#c99a00','#fff3c4','1'],'🥈':['medal','#7b8494','#eef0f4','2'],'🥉':['medal','#b0662a','#fbe3d0','3'],'★':['star','','', 'f'],'☆':['star']};
  var CH='🔔🎁⭐🏅🏢🔗💰📷✔📋🏆🔍🥇🥈🥉★☆';
- var HAS=new RegExp('['+CH+']'),ALL=new RegExp('(['+CH+'])\\uFE0F?','g'),STRIP=new RegExp('['+CH+']\\uFE0F?\\s*','g');
+ var HAS=new RegExp('['+CH+']','u'),ALL=new RegExp('(['+CH+'])\\uFE0F?','gu'),STRIP=new RegExp('['+CH+']\\uFE0F?\\s*','gu');
  function svg(ch){
   var m=M[ch];if(!m)return null;
   if(m[0]==='medal'){
